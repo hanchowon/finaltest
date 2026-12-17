@@ -13,9 +13,8 @@
         extend: {
           colors: {
             'brand-blue': '#2563eb',
-            'on-brand-blue': '#ffffff',
             'node-start': '#16a34a',
-            'on-node-start': '#272727',
+            'on-node-start': '#ffffff',
             'node-goal': '#dc2626',
             'on-node-goal': '#ffffff',
             'node-wall': '#334155',
@@ -25,47 +24,28 @@
             'node-closed': '#e2e8f0',
             'on-node-closed': '#334155',
             'node-current': '#f97316',
-            'on-node-current': '#333333',
+            'on-node-current': '#ffffff',
             'node-path': '#2563eb',
             'on-node-path': '#ffffff',
             'light-primary': '#2563eb',
             'light-on-primary': '#ffffff',
             'light-primary-container': '#dbeafe',
             'light-on-primary-container': '#1e3a8a',
-            'light-secondary': '#495c95',
-            'light-on-secondary': '#ffffff',
-            'light-secondary-container': '#e0e7ff',
-            'light-on-secondary-container': '#1e293b',
-            'light-tertiary': '#943700',
-            'light-on-tertiary': '#ffffff',
             'light-error': '#dc2626',
-            'light-on-error': '#ffffff',
             'light-error-container': '#fee2e2',
             'light-on-error-container': '#7f1d1d',
             'light-background': '#f4f6f9',
-            'light-on-background': '#0f172a',
-            'light-surface': '#f4f6f9',
-            'light-surface-dim': '#e2e8f0',
-            'light-surface-bright': '#ffffff',
             'light-surface-container-lowest': '#ffffff',
             'light-surface-container-low': '#f8fafc',
             'light-surface-container': '#f1f5f9',
-            'light-surface-container-high': '#e2e8f0',
-            'light-surface-container-highest': '#cbd5e1',
             'light-on-surface': '#0f172a',
-            'light-surface-variant': '#e2e8f0',
             'light-on-surface-variant': '#475569',
-            'light-outline': '#64748b',
             'light-outline-variant': '#cbd5e1',
-            'light-inverse-surface': '#1e293b',
-            'light-inverse-on-surface': '#f8fafc',
-            'light-inverse-primary': '#93c5fd',
           },
           borderRadius: {
             'sm': '4px',
             'DEFAULT': '8px',
             'md': '12px',
-            'lg': '16px',
             'full': '9999px',
           },
           spacing: {
@@ -73,12 +53,8 @@
             'gutter-sm': '8px',
             'gutter-md': '16px',
             'gutter-lg': '24px',
-            'gutter-xl': '32px',
-            'section': '40px',
-            'page-margin': '24px',
           },
           fontFamily: {
-            'display': ['"Space Grotesk"', 'sans-serif'],
             'headline': ['"Space Grotesk"', 'sans-serif'],
             'title': ['"Geist"', 'sans-serif'],
             'body': ['"Geist"', 'sans-serif'],
@@ -86,22 +62,18 @@
             'mono': ['"Geist Mono"', 'monospace'],
           },
           fontSize: {
-            'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
-            'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
             'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
             'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
-            'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
-            'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
-            'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
-            'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
-            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-lg': ['18px', { lineHeight: '26px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+            'body-sm': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
             'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
             'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
-            'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+            'mono-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
           },
           transitionDuration: {
             'state-change': '120ms',
-            'surface-enter': '200ms',
           },
         },
       },
@@ -116,7 +88,6 @@
       display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
       box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
     }
-    [hidden] { display: none !important; }
     .astar-grid {
       display: grid;
       grid-template-columns: repeat(18, minmax(0, 1fr));
@@ -138,25 +109,25 @@
             <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">route</span>
           </div>
           <div class="flex flex-col">
-            <h1 class="font-headline text-headline-lg text-light-on-surface">A* 네비게이션 및 알고리즘 동작 모형</h1>
+            <h1 class="font-headline text-headline-lg text-light-on-surface">A* 길찾기 대시보드 시뮬레이터</h1>
             <p class="font-body text-body-sm text-light-on-surface-variant">
-              18 × 12 격자 기반 휴리스틱 최단 경로 탐색 시뮬레이터
+              18 × 12 격자 기반 출발지·목적지·장애물 설정 및 최단 경로 안내
             </p>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-gutter-sm">
-          <button id="btn-run" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors duration-state-change cursor-pointer disabled:opacity-50">
+          <button id="btn-run" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90 active:scale-95 transition-colors duration-state-change cursor-pointer disabled:opacity-50">
             <span class="material-symbols-outlined text-title-lg" aria-hidden="true">play_arrow</span>
             <span>길찾기 실행</span>
           </button>
 
-          <button id="btn-reset-path" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors duration-state-change cursor-pointer">
+          <button id="btn-reset-path" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low active:scale-95 transition-colors duration-state-change cursor-pointer">
             <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant" aria-hidden="true">restart_alt</span>
             <span>경로 초기화</span>
           </button>
 
-          <button id="btn-reset-all" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors duration-state-change cursor-pointer">
+          <button id="btn-reset-all" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low active:scale-95 transition-colors duration-state-change cursor-pointer">
             <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant" aria-hidden="true">delete_sweep</span>
             <span>맵 전체 초기화</span>
           </button>
@@ -173,12 +144,17 @@
                 <h2 class="font-title text-title-lg text-light-on-surface">탐색 그리드 맵</h2>
                 <span class="font-mono text-mono-md text-light-on-surface-variant bg-light-surface-container px-gutter-sm py-gutter-xs rounded-sm tabular-nums">18 × 12</span>
               </div>
-              <div class="flex items-center gap-gutter-sm">
-                <span id="status-badge" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md">
-                  <span class="w-2 h-2 rounded-full bg-light-primary" aria-hidden="true"></span>
-                  <span>대기 중 · 길찾기 실행을 누르세요</span>
-                </span>
+
+              <div class="flex flex-wrap items-center gap-gutter-xs" role="group" aria-label="편집 도구">
+                <button type="button" data-tool="start" class="tool-btn px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low cursor-pointer">출발지(S)</button>
+                <button type="button" data-tool="goal" class="tool-btn px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low cursor-pointer">목적지(G)</button>
+                <button type="button" data-tool="wall" class="tool-btn px-gutter-sm py-gutter-xs rounded border border-light-primary bg-light-primary-container text-light-on-primary-container font-label text-label-md cursor-pointer">장애물</button>
               </div>
+
+              <span id="status-badge" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md">
+                <span class="w-2 h-2 rounded-full bg-light-primary" aria-hidden="true"></span>
+                <span>대기 중 · 길찾기 실행을 누르세요</span>
+              </span>
             </header>
 
             <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-sm">
@@ -186,26 +162,26 @@
             </div>
 
             <footer class="pt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-md">
-              <div class="flex flex-wrap items-center gap-x-gutter-md gap-y-gutter-sm" aria-label="노드 색상 범례">
+              <div class="flex flex-wrap items-center gap-x-gutter-md gap-y-gutter-sm">
                 <div class="flex items-center gap-gutter-xs">
                   <span class="w-4 h-4 rounded-sm bg-node-start text-on-node-start font-mono text-label-sm flex items-center justify-center font-bold">S</span>
                   <span class="font-label text-label-md text-light-on-surface">출발지 (S)</span>
                 </div>
                 <div class="flex items-center gap-gutter-xs">
                   <span class="w-4 h-4 rounded-sm bg-node-goal text-on-node-goal font-mono text-label-sm flex items-center justify-center font-bold">G</span>
-                  <span class="font-label text-label-md text-light-on-surface">도착지 (G)</span>
+                  <span class="font-label text-label-md text-light-on-surface">목적지 (G)</span>
                 </div>
                 <div class="flex items-center gap-gutter-xs">
                   <span class="w-4 h-4 rounded-sm bg-node-wall"></span>
-                  <span class="font-label text-label-md text-light-on-surface">장애물 (벽)</span>
+                  <span class="font-label text-label-md text-light-on-surface">장애물</span>
                 </div>
                 <div class="flex items-center gap-gutter-xs">
                   <span class="w-4 h-4 rounded-sm bg-node-open border border-light-outline-variant"></span>
-                  <span class="font-label text-label-md text-light-on-surface">Open Set (후보)</span>
+                  <span class="font-label text-label-md text-light-on-surface">Frontier (Open)</span>
                 </div>
                 <div class="flex items-center gap-gutter-xs">
                   <span class="w-4 h-4 rounded-sm bg-node-closed border border-light-outline-variant"></span>
-                  <span class="font-label text-label-md text-light-on-surface">Closed Set (방문)</span>
+                  <span class="font-label text-label-md text-light-on-surface">Visited (Closed)</span>
                 </div>
                 <div class="flex items-center gap-gutter-xs">
                   <span class="w-4 h-4 rounded-sm bg-node-current"></span>
@@ -213,14 +189,14 @@
                 </div>
                 <div class="flex items-center gap-gutter-xs">
                   <span class="w-4 h-4 rounded-sm bg-node-path"></span>
-                  <span class="font-label text-label-md text-light-on-surface">최종 최단 경로</span>
+                  <span class="font-label text-label-md text-light-on-surface">최단 경로</span>
                 </div>
               </div>
 
               <div class="flex items-center gap-gutter-sm bg-light-surface-container-low px-gutter-md py-gutter-sm rounded border border-light-outline-variant">
                 <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">touch_app</span>
-                <p class="font-body text-body-sm text-light-on-surface-variant">
-                  빈 칸을 클릭/드래그하여 장애물을 설치하거나 제거하세요
+                <p id="tool-hint" class="font-body text-body-sm text-light-on-surface-variant">
+                  장애물 모드: 칸을 클릭/드래그해 벽을 배치하거나 제거하세요.
                 </p>
               </div>
             </footer>
@@ -240,17 +216,27 @@
                 <span id="metric-path-len" class="font-mono text-headline-md text-light-primary tabular-nums">-</span>
               </div>
               <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
-                <span class="font-label text-label-md text-light-on-surface-variant">탐색 완료 (Closed)</span>
+                <span class="font-label text-label-md text-light-on-surface-variant">방문 완료 (Visited)</span>
                 <span id="metric-closed-count" class="font-mono text-headline-md text-light-on-surface tabular-nums">0</span>
               </div>
               <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
-                <span class="font-label text-label-md text-light-on-surface-variant">대기 후보 (Open)</span>
+                <span class="font-label text-label-md text-light-on-surface-variant">후보 경계 (Frontier)</span>
                 <span id="metric-open-count" class="font-mono text-headline-md text-light-on-surface tabular-nums">0</span>
               </div>
               <div class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs">
                 <span class="font-label text-label-md text-light-on-surface-variant">설치된 장애물</span>
                 <span id="metric-wall-count" class="font-mono text-headline-md text-light-on-surface tabular-nums">0</span>
               </div>
+            </div>
+          </article>
+
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-title text-title-lg text-light-on-surface">경로 안내</h2>
+              <span class="material-symbols-outlined text-title-lg text-light-primary" aria-hidden="true">directions</span>
+            </header>
+            <div id="route-guide" class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md max-h-40 overflow-y-auto flex flex-col gap-gutter-xs font-body text-body-sm text-light-on-surface-variant">
+              <span>길찾기 실행 후 경로 안내가 표시됩니다.</span>
             </div>
           </article>
 
@@ -311,8 +297,8 @@
     (function () {
       const COLS = 18;
       const ROWS = 12;
-      const START = { x: 2, y: 6 };
-      const GOAL = { x: 15, y: 5 };
+      let startPos = { x: 2, y: 6 };
+      let goalPos = { x: 15, y: 5 };
 
       const DEFAULT_WALLS = [
         [6,2],[6,3],[6,4],[6,5],[6,6],[6,7],[6,8],
@@ -329,6 +315,7 @@
       ];
 
       let grid = [];
+      let activeTool = 'wall';
       let isMouseDown = false;
       let paintMode = 'wall';
       let isRunning = false;
@@ -340,6 +327,8 @@
       const btnResetPath = document.getElementById('btn-reset-path');
       const btnResetAll = document.getElementById('btn-reset-all');
       const statusBadge = document.getElementById('status-badge');
+      const toolHint = document.getElementById('tool-hint');
+      const routeGuide = document.getElementById('route-guide');
       const metricPathLen = document.getElementById('metric-path-len');
       const metricClosedCount = document.getElementById('metric-closed-count');
       const metricOpenCount = document.getElementById('metric-open-count');
@@ -350,7 +339,7 @@
       const inspectorF = document.getElementById('inspector-f');
 
       function manhattan(x, y) {
-        return Math.abs(x - GOAL.x) + Math.abs(y - GOAL.y);
+        return Math.abs(x - goalPos.x) + Math.abs(y - goalPos.y);
       }
 
       function createEmptyGrid() {
@@ -362,14 +351,14 @@
           }
           grid.push(row);
         }
-        grid[START.y][START.x].state = 'start';
-        grid[GOAL.y][GOAL.x].state = 'goal';
+        grid[startPos.y][startPos.x].state = 'start';
+        grid[goalPos.y][goalPos.x].state = 'goal';
       }
 
       function applyWalls(wallList) {
         for (const [wx, wy] of wallList) {
           if (wx >= 0 && wx < COLS && wy >= 0 && wy < ROWS) {
-            if ((wx === START.x && wy === START.y) || (wx === GOAL.x && wy === GOAL.y)) continue;
+            if ((wx === startPos.x && wy === startPos.y) || (wx === goalPos.x && wy === goalPos.y)) continue;
             grid[wy][wx].state = 'wall';
           }
         }
@@ -388,8 +377,8 @@
       function getCellClasses(state) {
         const base = 'grid-cell rounded-sm flex items-center justify-center font-mono text-label-md font-bold border ';
         switch (state) {
-          case 'start': return base + 'bg-node-start text-on-node-start border-node-start shadow-sm';
-          case 'goal': return base + 'bg-node-goal text-on-node-goal border-node-goal shadow-sm';
+          case 'start': return base + 'bg-node-start text-on-node-start border-node-start shadow-sm cursor-pointer';
+          case 'goal': return base + 'bg-node-goal text-on-node-goal border-node-goal shadow-sm cursor-pointer';
           case 'wall': return base + 'bg-node-wall text-on-node-wall border-node-wall cursor-pointer';
           case 'open': return base + 'bg-node-open text-on-node-open border-light-outline-variant cursor-pointer';
           case 'closed': return base + 'bg-node-closed text-on-node-closed border-light-outline-variant cursor-pointer';
@@ -415,6 +404,14 @@
             el.addEventListener('mousedown', (e) => {
               e.preventDefault();
               if (isRunning) return;
+              if (activeTool === 'start') {
+                moveEndpoint('start', x, y);
+                return;
+              }
+              if (activeTool === 'goal') {
+                moveEndpoint('goal', x, y);
+                return;
+              }
               isMouseDown = true;
               if (cell.state === 'start' || cell.state === 'goal') return;
               paintMode = cell.state === 'wall' ? 'empty' : 'wall';
@@ -423,7 +420,7 @@
 
             el.addEventListener('mouseenter', () => {
               updateInspector(x, y);
-              if (isMouseDown && !isRunning) {
+              if (isMouseDown && !isRunning && activeTool === 'wall') {
                 if (cell.state === 'start' || cell.state === 'goal') return;
                 setCellWall(x, y, paintMode);
               }
@@ -435,8 +432,32 @@
         metricWallCount.textContent = String(wallCount);
       }
 
+      function moveEndpoint(kind, x, y) {
+        if (kind === 'start') {
+          if (x === goalPos.x && y === goalPos.y) return;
+          grid[startPos.y][startPos.x].state = 'empty';
+          startPos = { x, y };
+        } else {
+          if (x === startPos.x && y === startPos.y) return;
+          grid[goalPos.y][goalPos.x].state = 'empty';
+          goalPos = { x, y };
+        }
+        clearSearchStates();
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            grid[r][c].h = manhattan(c, r);
+          }
+        }
+        grid[startPos.y][startPos.x].state = 'start';
+        grid[goalPos.y][goalPos.x].state = 'goal';
+        renderGrid();
+        updateMetrics(0, 0, 0);
+        resetRouteGuide();
+        setStatus(kind === 'start' ? `출발지 (${x}, ${y}) 변경됨` : `목적지 (${x}, ${y}) 변경됨`, 'idle');
+      }
+
       function setCellWall(x, y, mode) {
-        if ((x === START.x && y === START.y) || (x === GOAL.x && y === GOAL.y)) return;
+        if ((x === startPos.x && y === startPos.y) || (x === goalPos.x && y === goalPos.y)) return;
         grid[y][x].state = mode;
         const el = gridEl.children[y * COLS + x];
         if (el) el.className = getCellClasses(mode);
@@ -451,10 +472,55 @@
         inspectorF.textContent = cell.f !== null ? String(cell.f) : '-';
       }
 
-      function updateMetrics(pathLen, closedCount, openCount) {
+      function updateMetrics(pathLen, visitedCount, frontierCount) {
         metricPathLen.textContent = pathLen > 0 ? `${pathLen} 칸` : '-';
-        metricClosedCount.textContent = String(closedCount);
-        metricOpenCount.textContent = String(openCount);
+        metricClosedCount.textContent = String(visitedCount);
+        metricOpenCount.textContent = String(frontierCount);
+      }
+
+      function resetRouteGuide(msg) {
+        routeGuide.innerHTML = `<span>${msg || '길찾기 실행 후 경로 안내가 표시됩니다.'}</span>`;
+      }
+
+      function renderRouteGuide(path) {
+        if (!path || path.length < 2) {
+          resetRouteGuide('경로를 찾을 수 없습니다.');
+          return;
+        }
+        const dirLabel = (dx, dy) => {
+          if (dx === 1 && dy === 0) return '오른쪽';
+          if (dx === -1 && dy === 0) return '왼쪽';
+          if (dx === 0 && dy === 1) return '아래';
+          if (dx === 0 && dy === -1) return '위';
+          return '이동';
+        };
+        const segments = [];
+        let curDir = null;
+        let runLen = 0;
+        let segEnd = path[0];
+        for (let i = 1; i < path.length; i++) {
+          const dx = path[i][0] - path[i - 1][0];
+          const dy = path[i][1] - path[i - 1][1];
+          const d = dirLabel(dx, dy);
+          if (d === curDir) {
+            runLen += 1;
+            segEnd = path[i];
+          } else {
+            if (curDir) segments.push({ dir: curDir, len: runLen, to: segEnd });
+            curDir = d;
+            runLen = 1;
+            segEnd = path[i];
+          }
+        }
+        if (curDir) segments.push({ dir: curDir, len: runLen, to: segEnd });
+
+        const rows = [
+          `<div class="font-mono text-light-on-surface">출발 (${path[0][0]}, ${path[0][1]}) → 목적지 (${path[path.length - 1][0]}, ${path[path.length - 1][1]}) · 총 ${path.length - 1}칸</div>`
+        ];
+        segments.forEach((s, idx) => {
+          rows.push(`<div>${idx + 1}. <strong>${s.dir}</strong>으로 ${s.len}칸 이동 → (${s.to[0]}, ${s.to[1]})</div>`);
+        });
+        routeGuide.innerHTML = rows.join('');
       }
 
       function setStatus(text, type) {
@@ -495,6 +561,7 @@
         clearSearchStates();
         renderGrid();
         updateMetrics(0, 0, 0);
+        resetRouteGuide();
         setStatus('대기 중 · 경로 초기화됨', 'idle');
       }
 
@@ -503,6 +570,7 @@
         createEmptyGrid();
         renderGrid();
         updateMetrics(0, 0, 0);
+        resetRouteGuide();
         setStatus('대기 중 · 맵 초기화됨', 'idle');
       }
 
@@ -529,14 +597,16 @@
           if (idx >= steps.length) {
             if (result.found && path.length > 0) {
               for (const [px, py] of path) {
-                if ((px === START.x && py === START.y) || (px === GOAL.x && py === GOAL.y)) continue;
+                if ((px === startPos.x && py === startPos.y) || (px === goalPos.x && py === goalPos.y)) continue;
                 grid[py][px].state = 'path';
               }
               renderGrid();
-              const last = steps[steps.length - 1] || { closedCount: 0, openCount: 0 };
-              updateMetrics(path.length - 1, last.closedCount, last.openCount);
+              const last = steps[steps.length - 1] || { visitedCount: 0, frontierCount: 0 };
+              updateMetrics(path.length - 1, last.visitedCount || 0, last.frontierCount || 0);
+              renderRouteGuide(path);
               setStatus('탐색 완료 · 최단 경로 발견', 'done');
             } else {
+              resetRouteGuide('도달 가능한 경로가 없습니다.');
               setStatus('경로를 찾을 수 없습니다', 'error');
             }
             stopAnimation();
@@ -547,13 +617,13 @@
           clearSearchStates();
           applyCosts(result.costs);
 
-          for (const [cx, cy] of (step.closed || [])) {
-            if (grid[cy][cx].state === 'empty') grid[cy][cx].state = 'closed';
+          for (const [vx, vy] of (step.visited || [])) {
+            if (grid[vy][vx].state === 'empty') grid[vy][vx].state = 'closed';
           }
-          for (const [ox, oy] of (step.open || [])) {
-            if (grid[oy][ox].state === 'empty') grid[oy][ox].state = 'open';
+          for (const [fx, fy] of (step.frontier || [])) {
+            if (grid[fy][fx].state === 'empty') grid[fy][fx].state = 'open';
           }
-          if (!(step.x === START.x && step.y === START.y) && !(step.x === GOAL.x && step.y === GOAL.y)) {
+          if (!(step.x === startPos.x && step.y === startPos.y) && !(step.x === goalPos.x && step.y === goalPos.y)) {
             grid[step.y][step.x].state = 'current';
             grid[step.y][step.x].g = step.g;
             grid[step.y][step.x].h = step.h;
@@ -562,7 +632,7 @@
 
           renderGrid();
           updateInspector(step.x, step.y);
-          updateMetrics(0, step.closedCount || 0, step.openCount || 0);
+          updateMetrics(0, step.visitedCount || 0, step.frontierCount || 0);
           timerId = setTimeout(tick, stepDelay);
         }
 
@@ -578,8 +648,8 @@
         const payload = {
           cols: COLS,
           rows: ROWS,
-          start: [START.x, START.y],
-          goal: [GOAL.x, GOAL.y],
+          start: [startPos.x, startPos.y],
+          goal: [goalPos.x, goalPos.y],
           walls: getWalls(),
           heuristic: 'manhattan',
           diagonal: false,
@@ -604,6 +674,22 @@
           .solveAStar(payload);
       }
 
+      document.querySelectorAll('.tool-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeTool = btn.getAttribute('data-tool');
+          document.querySelectorAll('.tool-btn').forEach((b) => {
+            b.className = 'tool-btn px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low cursor-pointer';
+          });
+          btn.className = 'tool-btn px-gutter-sm py-gutter-xs rounded border border-light-primary bg-light-primary-container text-light-on-primary-container font-label text-label-md cursor-pointer';
+          const hints = {
+            start: '출발지 모드: 그리드에서 출발지(S) 위치를 클릭하세요.',
+            goal: '목적지 모드: 그리드에서 목적지(G) 위치를 클릭하세요.',
+            wall: '장애물 모드: 칸을 클릭/드래그해 벽을 배치하거나 제거하세요.',
+          };
+          toolHint.textContent = hints[activeTool];
+        });
+      });
+
       document.addEventListener('mouseup', () => { isMouseDown = false; });
       btnRun.addEventListener('click', runAStarRemote);
       btnResetPath.addEventListener('click', clearPathOnly);
@@ -625,6 +711,7 @@
         applyWalls(DEFAULT_WALLS);
         renderGrid();
         updateMetrics(0, 0, 0);
+        resetRouteGuide();
         setStatus('기본 장벽 맵 적용됨', 'idle');
       });
 
@@ -634,6 +721,7 @@
         applyWalls(ZIGZAG_WALLS);
         renderGrid();
         updateMetrics(0, 0, 0);
+        resetRouteGuide();
         setStatus('지그재그 미로 적용됨', 'idle');
       });
 

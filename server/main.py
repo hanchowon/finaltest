@@ -28,9 +28,9 @@ def run_astar(cols, rows, start, goal, walls, heuristic="manhattan", diagonal=Fa
     wall_set.discard(goal)
 
     if not (0 <= start[0] < cols and 0 <= start[1] < rows):
-        return {"found": False, "path": [], "steps": [], "costs": {}}
+        return {"found": False, "cost": 0.0, "path": [], "visited": [], "frontier": [], "steps": [], "costs": {}}
     if not (0 <= goal[0] < cols and 0 <= goal[1] < rows):
-        return {"found": False, "path": [], "steps": [], "costs": {}}
+        return {"found": False, "cost": 0.0, "path": [], "visited": [], "frontier": [], "steps": [], "costs": {}}
 
     dirs = [(1, 0), (-1, 0), (0, 1), (0, -1)]
     if diagonal:
@@ -40,8 +40,8 @@ def run_astar(cols, rows, start, goal, walls, heuristic="manhattan", diagonal=Fa
     h0 = heuristic_cost(start, goal, heuristic)
     f_score = {start: h0}
     came_from = {}
-    closed = set()
-    open_set = {start}
+    visited = set()
+    frontier = {start}
 
     seq = 0
     heap = [(f_score[start], h0, seq, start)]
@@ -59,10 +59,10 @@ def run_astar(cols, rows, start, goal, walls, heuristic="manhattan", diagonal=Fa
 
     while heap:
         _, _, _, current = heapq.heappop(heap)
-        if current in closed:
+        if current in visited:
             continue
 
-        open_set.discard(current)
+        frontier.discard(current)
         cur_g = round(g_score[current], 1)
         cur_h = round(heuristic_cost(current, goal, heuristic), 1)
         cur_f = round(f_score[current], 1)
@@ -76,6 +76,8 @@ def run_astar(cols, rows, start, goal, walls, heuristic="manhattan", diagonal=Fa
             path.append([start[0], start[1]])
             path.reverse()
 
+            visited_list = [[p[0], p[1]] for p in sorted(visited)]
+            frontier_list = [[p[0], p[1]] for p in sorted(frontier)]
             steps.append({
                 "step": len(steps) + 1,
                 "action": "GOAL",
@@ -84,19 +86,24 @@ def run_astar(cols, rows, start, goal, walls, heuristic="manhattan", diagonal=Fa
                 "g": cur_g,
                 "h": cur_h,
                 "f": cur_f,
-                "open": [[p[0], p[1]] for p in sorted(open_set)],
-                "closed": [[p[0], p[1]] for p in sorted(closed)],
-                "openCount": len(open_set),
-                "closedCount": len(closed),
+                "visited": visited_list,
+                "frontier": frontier_list,
+                "visitedCount": len(visited_list),
+                "frontierCount": len(frontier_list),
             })
             return {
                 "found": True,
+                "cost": cur_g,
                 "path": path,
+                "visited": visited_list,
+                "frontier": frontier_list,
                 "steps": steps,
                 "costs": snapshot_costs(),
             }
 
-        closed.add(current)
+        visited.add(current)
+        visited_list = [[p[0], p[1]] for p in sorted(visited)]
+        frontier_list = [[p[0], p[1]] for p in sorted(frontier)]
         steps.append({
             "step": len(steps) + 1,
             "action": "EXPAND",
@@ -105,10 +112,10 @@ def run_astar(cols, rows, start, goal, walls, heuristic="manhattan", diagonal=Fa
             "g": cur_g,
             "h": cur_h,
             "f": cur_f,
-            "open": [[p[0], p[1]] for p in sorted(open_set)],
-            "closed": [[p[0], p[1]] for p in sorted(closed)],
-            "openCount": len(open_set),
-            "closedCount": len(closed),
+            "visited": visited_list,
+            "frontier": frontier_list,
+            "visitedCount": len(visited_list),
+            "frontierCount": len(frontier_list),
         })
 
         for dx, dy in dirs:
@@ -116,7 +123,7 @@ def run_astar(cols, rows, start, goal, walls, heuristic="manhattan", diagonal=Fa
             if not (0 <= nx < cols and 0 <= ny < rows):
                 continue
             neighbor = (nx, ny)
-            if neighbor in wall_set or neighbor in closed:
+            if neighbor in wall_set or neighbor in visited:
                 continue
 
             move_cost = 1.4 if (dx != 0 and dy != 0) else 1.0
@@ -128,10 +135,11 @@ def run_astar(cols, rows, start, goal, walls, heuristic="manhattan", diagonal=Fa
                 nh = heuristic_cost(neighbor, goal, heuristic)
                 nf = round(tentative_g + nh, 4)
                 f_score[neighbor] = nf
-                open_set.add(neighbor)
+                frontier.add(neighbor)
                 seq += 1
                 heapq.heappush(heap, (nf, nh, seq, neighbor))
 
+                f_snap = [[p[0], p[1]] for p in sorted(frontier)]
                 steps.append({
                     "step": len(steps) + 1,
                     "action": "UPDATE",
@@ -140,15 +148,18 @@ def run_astar(cols, rows, start, goal, walls, heuristic="manhattan", diagonal=Fa
                     "g": round(tentative_g, 1),
                     "h": round(nh, 1),
                     "f": round(nf, 1),
-                    "open": [[p[0], p[1]] for p in sorted(open_set)],
-                    "closed": [[p[0], p[1]] for p in sorted(closed)],
-                    "openCount": len(open_set),
-                    "closedCount": len(closed),
+                    "visited": visited_list,
+                    "frontier": f_snap,
+                    "visitedCount": len(visited_list),
+                    "frontierCount": len(f_snap),
                 })
 
     return {
         "found": False,
+        "cost": 0.0,
         "path": [],
+        "visited": [[p[0], p[1]] for p in sorted(visited)],
+        "frontier": [[p[0], p[1]] for p in sorted(frontier)],
         "steps": steps,
         "costs": snapshot_costs(),
     }
@@ -173,8 +184,7 @@ def astar_endpoint():
     except (KeyError, TypeError, ValueError) as exc:
         return jsonify({"error": f"Invalid payload: {exc}"}), 400
 
-    result = run_astar(cols, rows, start, goal, walls, heuristic, diagonal)
-    return jsonify(result)
+    return jsonify(run_astar(cols, rows, start, goal, walls, heuristic, diagonal))
 
 
 if __name__ == "__main__":

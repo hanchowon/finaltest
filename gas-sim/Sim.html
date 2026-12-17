@@ -23,40 +23,22 @@
             'light-primary': '#005D42',
             'light-on-primary': '#FFFFFF',
             'light-primary-container': '#047857',
-            'light-on-primary-container': '#9FFDD3',
-            'light-secondary': '#446556',
-            'light-on-secondary': '#FFFFFF',
             'light-secondary-container': '#C3E8D4',
             'light-on-secondary-container': '#486A5A',
             'light-tertiary': '#7D4200',
             'light-on-tertiary': '#FFFFFF',
-            'light-tertiary-container': '#A05600',
-            'light-on-tertiary-container': '#FFE5D3',
-            'light-error': '#BA1A1A',
-            'light-on-error': '#FFFFFF',
-            'light-error-container': '#FFDAD6',
-            'light-on-error-container': '#93000A',
-            'light-background': '#F8FAFC',
-            'light-on-background': '#181D1A',
             'light-surface': '#F8FAFC',
-            'light-surface-dim': '#D7DBD6',
-            'light-surface-bright': '#FFFFFF',
             'light-surface-container-lowest': '#FFFFFF',
             'light-surface-container-low': '#F0F5F0',
-            'light-surface-container': '#EBEFEA',
             'light-surface-container-high': '#E5E9E4',
-            'light-surface-container-highest': '#DFE4DF',
             'light-on-surface': '#181D1A',
-            'light-surface-variant': '#D9E5DD',
             'light-on-surface-variant': '#3E4943',
-            'light-outline': '#6E7A73',
             'light-outline-variant': '#BDC9C1',
           },
           borderRadius: {
             'sm': '4px',
             'DEFAULT': '8px',
             'md': '12px',
-            'lg': '16px',
             'full': '9999px',
           },
           spacing: {
@@ -65,7 +47,6 @@
             'gutter-md': '16px',
             'gutter-lg': '24px',
             'gutter-xl': '32px',
-            'section': '40px',
             'page-margin': '24px',
           },
           fontFamily: {
@@ -79,13 +60,13 @@
             'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
             'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
             'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
-            'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
-            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
-            'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+            'headline-md': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+            'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
             'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
             'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
-            'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
-            'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+            'mono-md': ['13px', { lineHeight: '20px', fontWeight: '500' }],
+            'mono-sm': ['12px', { lineHeight: '18px', fontWeight: '400' }],
           },
           transitionDuration: {
             'state-change': '120ms',
@@ -104,7 +85,6 @@
       display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
       box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
     }
-    [hidden] { display: none !important; }
     body { font-family: "Instrument Sans", "Noto Sans KR", sans-serif; }
     .sim-grid {
       display: grid;
@@ -127,11 +107,11 @@
             A* 알고리즘 동작 모형 (f = g + h) 패널
           </h1>
           <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
-            현재 선택 노드의 누적 비용 g(n), 휴리스틱 추정치 h(n), 총 평가 비용 f(n) 및 Open/Closed/Path 상태를 추적합니다.
+            현재 선택 노드의 g(n), h(n), f(n) 및 Visited / Frontier / Path 상태를 단계별로 추적합니다.
           </p>
         </div>
 
-        <div class="flex items-center gap-gutter-sm">
+        <div class="flex flex-wrap items-center gap-gutter-sm">
           <select id="preset-select" aria-label="시나리오 선택" class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface">
             <option value="default">기본 장벽 맵</option>
             <option value="zigzag">지그재그 미로</option>
@@ -211,20 +191,20 @@
         </div>
       </section>
 
-      <section aria-label="Open Closed Path 상태 시각화" class="p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-md">
+      <section aria-label="Visited Frontier Path 상태 시각화" class="p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-md">
         <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
           <div class="flex flex-wrap items-center gap-gutter-md">
-            <span class="font-label text-label-lg text-light-on-surface">Open / Closed / Path 상태</span>
-            <span class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded bg-sky-100 text-sky-900">Open: <strong id="badge-open-count">0</strong></span>
-            <span class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded bg-slate-200 text-slate-800">Closed: <strong id="badge-closed-count">0</strong></span>
+            <span class="font-label text-label-lg text-light-on-surface">Frontier / Visited / Path 상태</span>
+            <span class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded bg-sky-100 text-sky-900">Frontier: <strong id="badge-open-count">0</strong></span>
+            <span class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded bg-slate-200 text-slate-800">Visited: <strong id="badge-closed-count">0</strong></span>
             <span class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded bg-emerald-100 text-emerald-900">Path: <strong id="badge-path-len">0</strong></span>
           </div>
           <div class="flex flex-wrap items-center gap-gutter-sm font-label text-label-sm text-light-on-surface-variant">
             <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-emerald-600"></span>S</span>
             <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-red-600"></span>G</span>
             <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-slate-700"></span>Wall</span>
-            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-sky-300"></span>Open</span>
-            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-slate-300"></span>Closed</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-sky-300"></span>Frontier</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-slate-300"></span>Visited</span>
             <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-amber-500"></span>Current</span>
             <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-emerald-500"></span>Path</span>
           </div>
@@ -250,7 +230,7 @@
           <div class="col-span-2">STEP</div>
           <div class="col-span-2">현재 좌표</div>
           <div class="col-span-5">비용 (g / h / f)</div>
-          <div class="col-span-3 text-right">Open / Closed</div>
+          <div class="col-span-3 text-right">Frontier / Visited</div>
         </div>
 
         <div id="log-container" class="divide-y divide-terminal-border max-h-96 overflow-y-auto font-mono text-mono-sm tabular-nums"></div>
@@ -322,8 +302,8 @@
 
       function renderSimGrid(stepData) {
         const wallSet = new Set(currentWalls.map(p => pointKey(p[0], p[1])));
-        const openSet = new Set((stepData && stepData.open || []).map(p => pointKey(p[0], p[1])));
-        const closedSet = new Set((stepData && stepData.closed || []).map(p => pointKey(p[0], p[1])));
+        const frontierSet = new Set((stepData && stepData.frontier || []).map(p => pointKey(p[0], p[1])));
+        const visitedSet = new Set((stepData && stepData.visited || []).map(p => pointKey(p[0], p[1])));
         const showPath = stepData && stepData.action === 'GOAL';
         const pathSet = new Set(showPath ? finalPath.map(p => pointKey(p[0], p[1])) : []);
 
@@ -346,9 +326,9 @@
               cls += 'bg-emerald-500 text-white';
             } else if (stepData && x === stepData.x && y === stepData.y) {
               cls += 'bg-amber-500 text-slate-900';
-            } else if (openSet.has(k)) {
+            } else if (frontierSet.has(k)) {
               cls += 'bg-sky-300 text-sky-950';
-            } else if (closedSet.has(k)) {
+            } else if (visitedSet.has(k)) {
               cls += 'bg-slate-300 text-slate-700';
             } else {
               cls += 'bg-white border border-light-outline-variant';
@@ -358,8 +338,8 @@
           }
         }
 
-        badgeOpenCount.textContent = String(stepData ? (stepData.openCount || 0) : 0);
-        badgeClosedCount.textContent = String(stepData ? (stepData.closedCount || 0) : 0);
+        badgeOpenCount.textContent = String(stepData ? (stepData.frontierCount || 0) : 0);
+        badgeClosedCount.textContent = String(stepData ? (stepData.visitedCount || 0) : 0);
         badgePathLen.textContent = showPath && finalPath.length > 0 ? String(finalPath.length - 1) : '0';
       }
 
@@ -384,7 +364,7 @@
           : (data.action === 'UPDATE' ? '인접 노드 비용 갱신' : '최소 f(n)=' + Number(data.f).toFixed(1) + ' 노드 확장 중');
         terminalSummary.textContent =
           'Step ' + currentStep + '/' + steps.length +
-          ' · Open: ' + (data.openCount || 0) + '개 · Closed: ' + (data.closedCount || 0) + '개 · ' + actionText;
+          ' · Frontier: ' + (data.frontierCount || 0) + '개 · Visited: ' + (data.visitedCount || 0) + '개 · ' + actionText;
 
         renderSimGrid(data);
         renderLogs();
@@ -420,7 +400,7 @@
                 '<span class="text-terminal-amber">h=' + Number(item.h).toFixed(1) + '</span>' +
                 '<span class="text-on-terminal">f=' + Number(item.f).toFixed(1) + '</span>' +
               '</div>' +
-              '<div class="col-span-3 text-right text-on-terminal-muted">Open: <span class="text-terminal-sky">' + (item.openCount || 0) + '</span> · Closed: <span class="text-on-terminal">' + (item.closedCount || 0) + '</span></div>' +
+              '<div class="col-span-3 text-right text-on-terminal-muted">F: <span class="text-terminal-sky">' + (item.frontierCount || 0) + '</span> · V: <span class="text-on-terminal">' + (item.visitedCount || 0) + '</span></div>' +
             '</button>'
           );
         }).join('');

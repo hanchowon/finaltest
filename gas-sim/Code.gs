@@ -1,6 +1,11 @@
-const CLOUD_RUN_URL =
-  PropertiesService.getScriptProperties().getProperty('CLOUD_RUN_URL') ||
-  'https://YOUR-CLOUD-RUN-URL';
+const DEFAULT_CLOUD_RUN_URL = 'https://YOUR-CLOUD-RUN-URL';
+
+function getCloudRunUrl() {
+  return (
+    PropertiesService.getScriptProperties().getProperty('CLOUD_RUN_URL') ||
+    DEFAULT_CLOUD_RUN_URL
+  ).replace(/\/+$/, '');
+}
 
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('Sim')
@@ -9,7 +14,7 @@ function doGet() {
 }
 
 function solveAStar(payload) {
-  const baseUrl = String(CLOUD_RUN_URL || '').replace(/\/+$/, '');
+  const baseUrl = getCloudRunUrl();
   if (!baseUrl || baseUrl.indexOf('YOUR-CLOUD-RUN-URL') !== -1) {
     throw new Error('CLOUD_RUN_URL을 설정하세요 (Code.gs 또는 스크립트 속성).');
   }
