@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A* 알고리즘 동작 모형 (f = g + h) 패널</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'terminal-surface': '#0F172A',
+            'terminal-elevated': '#1E293B',
+            'terminal-border': '#334155',
+            'on-terminal': '#F1F5F9',
+            'on-terminal-muted': '#94A3B8',
+            'terminal-emerald': '#34D399',
+            'terminal-amber': '#FBBF24',
+            'terminal-sky': '#38BDF8',
+            'light-primary': '#005D42',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#047857',
+            'light-on-primary-container': '#9FFDD3',
+            'light-secondary': '#446556',
+            'light-on-secondary': '#FFFFFF',
+            'light-secondary-container': '#C3E8D4',
+            'light-on-secondary-container': '#486A5A',
+            'light-tertiary': '#7D4200',
+            'light-on-tertiary': '#FFFFFF',
+            'light-tertiary-container': '#A05600',
+            'light-on-tertiary-container': '#FFE5D3',
+            'light-error': '#BA1A1A',
+            'light-on-error': '#FFFFFF',
+            'light-error-container': '#FFDAD6',
+            'light-on-error-container': '#93000A',
+            'light-background': '#F8FAFC',
+            'light-on-background': '#181D1A',
+            'light-surface': '#F8FAFC',
+            'light-surface-dim': '#D7DBD6',
+            'light-surface-bright': '#FFFFFF',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F0F5F0',
+            'light-surface-container': '#EBEFEA',
+            'light-surface-container-high': '#E5E9E4',
+            'light-surface-container-highest': '#DFE4DF',
+            'light-on-surface': '#181D1A',
+            'light-surface-variant': '#D9E5DD',
+            'light-on-surface-variant': '#3E4943',
+            'light-outline': '#6E7A73',
+            'light-outline-variant': '#BDC9C1',
+          },
+          borderRadius: {
+            'sm': '4px',
+            'DEFAULT': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'section': '40px',
+            'page-margin': '24px',
+          },
+          fontFamily: {
+            'display': ['"Red Hat Text"', 'sans-serif'],
+            'headline': ['"Red Hat Text"', 'sans-serif'],
+            'body': ['"Instrument Sans"', '"Noto Sans KR"', 'sans-serif'],
+            'label': ['"Instrument Sans"', '"Noto Sans KR"', 'sans-serif'],
+            'mono': ['"Red Hat Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+            'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+            'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+          },
+          transitionDuration: {
+            'state-change': '120ms',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    body { font-family: "Instrument Sans", "Noto Sans KR", sans-serif; }
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(18, minmax(0, 1fr));
+      gap: 3px;
+    }
+    .sim-cell {
+      aspect-ratio: 1 / 1;
+      transition: background-color 120ms ease-out;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen w-full py-gutter-xl px-page-margin">
+    <main class="max-w-4xl mx-auto flex flex-col gap-gutter-lg">
+
+      <header class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-sm border-b border-light-outline-variant">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-lg text-light-on-surface text-balance">
+            A* 알고리즘 동작 모형 (f = g + h) 패널
+          </h1>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            현재 선택 노드의 누적 비용 g(n), 휴리스틱 추정치 h(n), 총 평가 비용 f(n) 및 Open/Closed/Path 상태를 추적합니다.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <select id="preset-select" aria-label="시나리오 선택" class="rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-gutter-sm py-gutter-xs font-label text-label-sm text-light-on-surface">
+            <option value="default">기본 장벽 맵</option>
+            <option value="zigzag">지그재그 미로</option>
+          </select>
+          <button id="btn-fetch" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container cursor-pointer">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">sync</span>
+            <span>실행</span>
+          </button>
+          <div class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-lowest border border-light-outline-variant">
+            <span class="font-label text-label-sm text-light-on-surface-variant">현재 좌표</span>
+            <span id="header-coord" class="font-mono text-mono-md text-light-primary tabular-nums">(-, -)</span>
+          </div>
+        </div>
+      </header>
+
+      <section aria-label="현재 노드 비용 지표" class="grid grid-cols-1 md:grid-cols-3 items-stretch gap-gutter-md">
+        <article class="h-full flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-label text-label-lg text-light-on-surface">현재 g(n)</h2>
+            <span class="font-mono text-mono-sm text-light-on-secondary-container bg-light-secondary-container px-gutter-sm py-gutter-xs rounded-full">실제 비용</span>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <p id="metric-g" class="font-display text-display-md-mobile md:text-display-md text-light-primary tabular-nums">0.0</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant">시작 노드에서 현재 노드까지의 누적 이동 거리</p>
+          </div>
+        </article>
+
+        <article class="h-full flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-label text-label-lg text-light-on-surface">휴리스틱 h(n)</h2>
+            <span class="font-mono text-mono-sm text-light-on-tertiary bg-light-tertiary px-gutter-sm py-gutter-xs rounded-full">추정 거리</span>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <p id="metric-h" class="font-display text-display-md-mobile md:text-display-md text-light-tertiary tabular-nums">0.0</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant">목표 지점까지의 유클리드/맨해튼 추정 비용</p>
+          </div>
+        </article>
+
+        <article class="h-full flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-primary">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-label text-label-lg text-light-on-surface">총 비용 f(n)</h2>
+            <span class="font-mono text-mono-sm text-light-on-primary bg-light-primary px-gutter-sm py-gutter-xs rounded-full">g(n) + h(n)</span>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <p id="metric-f" class="font-display text-display-md-mobile md:text-display-md text-light-on-surface tabular-nums">0.0</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant">우선순위 큐에서 다음 확장 노드를 고르는 기준</p>
+          </div>
+        </article>
+      </section>
+
+      <section aria-label="단계별 애니메이션 제어" class="p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant">
+        <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <button id="btn-play-pause" type="button" aria-pressed="false" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container cursor-pointer">
+              <span id="play-icon" class="material-symbols-outlined text-headline-md" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+              <span id="play-label">재생</span>
+            </button>
+
+            <button id="btn-prev" type="button" aria-label="이전 단계" class="inline-flex items-center justify-center p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low cursor-pointer">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">skip_previous</span>
+            </button>
+
+            <button id="btn-next" type="button" aria-label="다음 단계" class="inline-flex items-center justify-center p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low cursor-pointer">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">skip_next</span>
+            </button>
+
+            <button id="btn-reset" type="button" aria-label="처음으로 초기화" class="inline-flex items-center justify-center p-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low cursor-pointer">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">restart_alt</span>
+            </button>
+          </div>
+
+          <label class="flex flex-1 items-center gap-gutter-md">
+            <span class="font-label text-label-sm text-light-on-surface-variant whitespace-nowrap">탐색 진행</span>
+            <input id="step-slider" type="range" min="1" max="1" value="1" step="1" aria-label="A* 탐색 단계 슬라이더" class="w-full h-2 rounded-full bg-light-surface-container-high accent-light-primary cursor-pointer">
+            <span id="step-counter" class="font-mono text-mono-md text-light-on-surface tabular-nums whitespace-nowrap px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant">0 / 0</span>
+          </label>
+        </div>
+      </section>
+
+      <section aria-label="Open Closed Path 상태 시각화" class="p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex flex-wrap items-center gap-gutter-md">
+            <span class="font-label text-label-lg text-light-on-surface">Open / Closed / Path 상태</span>
+            <span class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded bg-sky-100 text-sky-900">Open: <strong id="badge-open-count">0</strong></span>
+            <span class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded bg-slate-200 text-slate-800">Closed: <strong id="badge-closed-count">0</strong></span>
+            <span class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded bg-emerald-100 text-emerald-900">Path: <strong id="badge-path-len">0</strong></span>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm font-label text-label-sm text-light-on-surface-variant">
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-emerald-600"></span>S</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-red-600"></span>G</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-slate-700"></span>Wall</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-sky-300"></span>Open</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-slate-300"></span>Closed</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-amber-500"></span>Current</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-emerald-500"></span>Path</span>
+          </div>
+        </div>
+        <div id="sim-grid" class="sim-grid bg-light-surface-container-low p-gutter-sm rounded border border-light-outline-variant"></div>
+      </section>
+
+      <section aria-label="탐색 로그 (Step-by-Step)" class="rounded-md bg-terminal-surface text-on-terminal border border-terminal-border overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md bg-terminal-elevated border-b border-terminal-border">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-terminal-emerald text-headline-md" aria-hidden="true">terminal</span>
+            <h2 class="font-headline text-headline-md text-on-terminal">탐색 로그 (Step-by-Step)</h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <button type="button" data-filter="ALL" class="log-filter-btn px-gutter-sm py-gutter-xs rounded-sm font-label text-label-sm bg-terminal-surface text-on-terminal border border-terminal-border">전체</button>
+            <button type="button" data-filter="EXPAND" class="log-filter-btn px-gutter-sm py-gutter-xs rounded-sm font-label text-label-sm text-on-terminal-muted hover:text-on-terminal">노드 확장</button>
+            <button type="button" data-filter="UPDATE" class="log-filter-btn px-gutter-sm py-gutter-xs rounded-sm font-label text-label-sm text-on-terminal-muted hover:text-on-terminal">비용 갱신</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-12 gap-gutter-sm px-gutter-lg py-gutter-sm border-b border-terminal-border font-mono text-mono-sm text-on-terminal-muted">
+          <div class="col-span-2">STEP</div>
+          <div class="col-span-2">현재 좌표</div>
+          <div class="col-span-5">비용 (g / h / f)</div>
+          <div class="col-span-3 text-right">Open / Closed</div>
+        </div>
+
+        <div id="log-container" class="divide-y divide-terminal-border max-h-96 overflow-y-auto font-mono text-mono-sm tabular-nums"></div>
+
+        <footer class="flex flex-wrap items-center justify-between gap-gutter-md px-gutter-lg py-gutter-sm bg-terminal-elevated border-t border-terminal-border font-mono text-mono-sm text-on-terminal-muted">
+          <span id="terminal-summary">Cloud Run A* 백엔드 대기 중...</span>
+          <span>행 클릭 시 해당 단계로 이동</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const COLS = 18;
+      const ROWS = 12;
+      const START = [2, 6];
+      const GOAL = [15, 5];
+
+      const PRESETS = {
+        default: [
+          [6,2],[6,3],[6,4],[6,5],[6,6],[6,7],[6,8],
+          [7,8],[8,8],
+          [10,1],[10,2],[10,3],[10,4],[10,5],
+          [11,5],[12,5],[12,6],[12,7],[12,8],[12,9],[12,10],
+          [4,9],[4,10]
+        ],
+        zigzag: [
+          [5,0],[5,1],[5,2],[5,3],[5,4],[5,5],[5,6],[5,7],[5,8],
+          [9,3],[9,4],[9,5],[9,6],[9,7],[9,8],[9,9],[9,10],[9,11],
+          [13,0],[13,1],[13,2],[13,3],[13,4],[13,5],[13,6],[13,7],[13,8]
+        ]
+      };
+
+      let steps = [];
+      let finalPath = [];
+      let currentWalls = PRESETS.default;
+      let currentStep = 1;
+      let isPlaying = false;
+      let activeFilter = 'ALL';
+      let playTimer = null;
+
+      const metricG = document.getElementById('metric-g');
+      const metricH = document.getElementById('metric-h');
+      const metricF = document.getElementById('metric-f');
+      const headerCoord = document.getElementById('header-coord');
+      const stepSlider = document.getElementById('step-slider');
+      const stepCounter = document.getElementById('step-counter');
+      const logContainer = document.getElementById('log-container');
+      const terminalSummary = document.getElementById('terminal-summary');
+      const simGrid = document.getElementById('sim-grid');
+      const badgeOpenCount = document.getElementById('badge-open-count');
+      const badgeClosedCount = document.getElementById('badge-closed-count');
+      const badgePathLen = document.getElementById('badge-path-len');
+      const btnPlayPause = document.getElementById('btn-play-pause');
+      const playIcon = document.getElementById('play-icon');
+      const playLabel = document.getElementById('play-label');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const btnReset = document.getElementById('btn-reset');
+      const btnFetch = document.getElementById('btn-fetch');
+      const presetSelect = document.getElementById('preset-select');
+      const filterButtons = document.querySelectorAll('.log-filter-btn');
+
+      function pointKey(x, y) {
+        return x + ',' + y;
+      }
+
+      function renderSimGrid(stepData) {
+        const wallSet = new Set(currentWalls.map(p => pointKey(p[0], p[1])));
+        const openSet = new Set((stepData && stepData.open || []).map(p => pointKey(p[0], p[1])));
+        const closedSet = new Set((stepData && stepData.closed || []).map(p => pointKey(p[0], p[1])));
+        const showPath = stepData && stepData.action === 'GOAL';
+        const pathSet = new Set(showPath ? finalPath.map(p => pointKey(p[0], p[1])) : []);
+
+        simGrid.innerHTML = '';
+        for (let y = 0; y < ROWS; y++) {
+          for (let x = 0; x < COLS; x++) {
+            const k = pointKey(x, y);
+            const cell = document.createElement('div');
+            let cls = 'sim-cell rounded-sm flex items-center justify-center font-mono text-[10px] font-bold ';
+
+            if (x === START[0] && y === START[1]) {
+              cls += 'bg-emerald-600 text-white';
+              cell.textContent = 'S';
+            } else if (x === GOAL[0] && y === GOAL[1]) {
+              cls += 'bg-red-600 text-white';
+              cell.textContent = 'G';
+            } else if (wallSet.has(k)) {
+              cls += 'bg-slate-700 text-slate-100';
+            } else if (pathSet.has(k)) {
+              cls += 'bg-emerald-500 text-white';
+            } else if (stepData && x === stepData.x && y === stepData.y) {
+              cls += 'bg-amber-500 text-slate-900';
+            } else if (openSet.has(k)) {
+              cls += 'bg-sky-300 text-sky-950';
+            } else if (closedSet.has(k)) {
+              cls += 'bg-slate-300 text-slate-700';
+            } else {
+              cls += 'bg-white border border-light-outline-variant';
+            }
+            cell.className = cls;
+            simGrid.appendChild(cell);
+          }
+        }
+
+        badgeOpenCount.textContent = String(stepData ? (stepData.openCount || 0) : 0);
+        badgeClosedCount.textContent = String(stepData ? (stepData.closedCount || 0) : 0);
+        badgePathLen.textContent = showPath && finalPath.length > 0 ? String(finalPath.length - 1) : '0';
+      }
+
+      function renderStep(stepNum) {
+        if (!steps.length) {
+          renderSimGrid(null);
+          return;
+        }
+        currentStep = Math.max(1, Math.min(steps.length, stepNum));
+        const data = steps[currentStep - 1];
+
+        metricG.textContent = Number(data.g).toFixed(1);
+        metricH.textContent = Number(data.h).toFixed(1);
+        metricF.textContent = Number(data.f).toFixed(1);
+        headerCoord.textContent = '(' + data.x + ', ' + data.y + ')';
+        stepSlider.max = String(steps.length);
+        stepSlider.value = String(currentStep);
+        stepCounter.textContent = currentStep + ' / ' + steps.length;
+
+        const actionText = data.action === 'GOAL'
+          ? '목표 노드 도달 완료'
+          : (data.action === 'UPDATE' ? '인접 노드 비용 갱신' : '최소 f(n)=' + Number(data.f).toFixed(1) + ' 노드 확장 중');
+        terminalSummary.textContent =
+          'Step ' + currentStep + '/' + steps.length +
+          ' · Open: ' + (data.openCount || 0) + '개 · Closed: ' + (data.closedCount || 0) + '개 · ' + actionText;
+
+        renderSimGrid(data);
+        renderLogs();
+      }
+
+      function renderLogs() {
+        const visibleSteps = steps.filter(function (item) {
+          if (item.step > currentStep) return false;
+          if (activeFilter === 'ALL') return true;
+          return item.action === activeFilter;
+        });
+
+        const sliceStart = Math.max(0, visibleSteps.length - 30);
+        const rows = visibleSteps.slice(sliceStart);
+
+        logContainer.innerHTML = rows.map(function (item) {
+          const isCurrent = item.step === currentStep;
+          const rowBg = isCurrent ? 'bg-terminal-elevated' : 'hover:bg-terminal-elevated/60';
+          const stepBadge = String(item.step).padStart(2, '0');
+          const tagColor = item.action === 'GOAL'
+            ? 'text-terminal-emerald'
+            : (item.action === 'UPDATE' ? 'text-terminal-amber' : 'text-terminal-sky');
+
+          return (
+            '<button type="button" data-step="' + item.step + '" class="log-row w-full text-left grid grid-cols-12 items-center gap-gutter-sm px-gutter-lg py-gutter-sm transition-colors duration-state-change ' + rowBg + '">' +
+              '<div class="col-span-2 flex items-center gap-gutter-sm">' +
+                '<span class="' + (isCurrent ? 'text-terminal-emerald' : 'text-on-terminal-muted') + '">#' + stepBadge + '</span>' +
+                '<span class="' + tagColor + '">' + item.action + '</span>' +
+              '</div>' +
+              '<div class="col-span-2 text-on-terminal">(' + item.x + ', ' + item.y + ')</div>' +
+              '<div class="col-span-5 flex items-center gap-gutter-md">' +
+                '<span class="text-terminal-emerald">g=' + Number(item.g).toFixed(1) + '</span>' +
+                '<span class="text-terminal-amber">h=' + Number(item.h).toFixed(1) + '</span>' +
+                '<span class="text-on-terminal">f=' + Number(item.f).toFixed(1) + '</span>' +
+              '</div>' +
+              '<div class="col-span-3 text-right text-on-terminal-muted">Open: <span class="text-terminal-sky">' + (item.openCount || 0) + '</span> · Closed: <span class="text-on-terminal">' + (item.closedCount || 0) + '</span></div>' +
+            '</button>'
+          );
+        }).join('');
+
+        logContainer.scrollTop = logContainer.scrollHeight;
+      }
+
+      function setPlaying(playing) {
+        isPlaying = playing;
+        btnPlayPause.setAttribute('aria-pressed', String(playing));
+        playIcon.textContent = playing ? 'pause' : 'play_arrow';
+        playLabel.textContent = playing ? '일시정지' : '재생';
+
+        if (playTimer) {
+          clearInterval(playTimer);
+          playTimer = null;
+        }
+        if (playing && steps.length > 0) {
+          if (currentStep >= steps.length) currentStep = 1;
+          playTimer = setInterval(function () {
+            if (currentStep >= steps.length) {
+              setPlaying(false);
+              return;
+            }
+            renderStep(currentStep + 1);
+          }, 260);
+        }
+      }
+
+      function fetchAStar() {
+        setPlaying(false);
+        currentWalls = PRESETS[presetSelect.value] || PRESETS.default;
+        terminalSummary.textContent = 'Cloud Run A* 탐색 요청 중...';
+
+        if (typeof google === 'undefined' || !google.script || !google.script.run) {
+          terminalSummary.textContent = 'GAS 환경에서만 Cloud Run 호출 가능';
+          renderSimGrid(null);
+          return;
+        }
+
+        const payload = {
+          cols: COLS,
+          rows: ROWS,
+          start: START,
+          goal: GOAL,
+          walls: currentWalls,
+          heuristic: 'euclidean',
+          diagonal: true,
+        };
+
+        google.script.run
+          .withSuccessHandler(function (res) {
+            steps = Array.isArray(res && res.steps) ? res.steps : [];
+            finalPath = Array.isArray(res && res.path) ? res.path : [];
+            if (steps.length > 0) {
+              renderStep(1);
+            } else {
+              terminalSummary.textContent = '탐색 단계가 없습니다.';
+              renderSimGrid(null);
+            }
+          })
+          .withFailureHandler(function (err) {
+            terminalSummary.textContent = (err && err.message) ? err.message : 'Cloud Run 요청 실패';
+            renderSimGrid(null);
+          })
+          .solveAStar(payload);
+      }
+
+      btnPlayPause.addEventListener('click', function () { setPlaying(!isPlaying); });
+      btnPrev.addEventListener('click', function () { setPlaying(false); renderStep(currentStep - 1); });
+      btnNext.addEventListener('click', function () { setPlaying(false); renderStep(currentStep + 1); });
+      btnReset.addEventListener('click', function () { setPlaying(false); renderStep(1); });
+      btnFetch.addEventListener('click', fetchAStar);
+      presetSelect.addEventListener('change', fetchAStar);
+
+      stepSlider.addEventListener('input', function (e) {
+        setPlaying(false);
+        renderStep(parseInt(e.target.value, 10));
+      });
+
+      logContainer.addEventListener('click', function (e) {
+        const row = e.target.closest('.log-row');
+        if (!row) return;
+        setPlaying(false);
+        renderStep(parseInt(row.getAttribute('data-step'), 10));
+      });
+
+      filterButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeFilter = btn.getAttribute('data-filter');
+          filterButtons.forEach(function (b) {
+            const active = b.getAttribute('data-filter') === activeFilter;
+            b.className = active
+              ? 'log-filter-btn px-gutter-sm py-gutter-xs rounded-sm font-label text-label-sm bg-terminal-surface text-on-terminal border border-terminal-border'
+              : 'log-filter-btn px-gutter-sm py-gutter-xs rounded-sm font-label text-label-sm text-on-terminal-muted hover:text-on-terminal';
+          });
+          renderLogs();
+        });
+      });
+
+      fetchAStar();
+    })();
+  </script>
+</body>
+</html>
